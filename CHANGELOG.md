@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2.2.6 - 2026-12-02
 
 ### Fixed
 - Fixed password warnings cluttering the database import output.
