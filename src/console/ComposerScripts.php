@@ -28,6 +28,8 @@ class ComposerScripts
     /**
      * Import database from backup.
      *
+     * Credentials come from the `~/.my.cnf` that DDEV provides.
+     *
      * @param Event $event
      */
     public static function importDb(Event $event): void
@@ -56,7 +58,7 @@ class ComposerScripts
         echo "\nIMPORTING: {$colorYellow}/db/{$filename}{$colorReset}\n";
 
         // Start from an empty database, so no leftover table can clash with the dump
-        system('mysql -u db -pdb -e "DROP DATABASE IF EXISTS db; CREATE DATABASE db"', $resetCode);
+        system('mysql -e "DROP DATABASE IF EXISTS db; CREATE DATABASE db"', $resetCode);
 
         // If the database couldn't be emptied, bail
         if (0 !== $resetCode) {
@@ -65,7 +67,7 @@ class ComposerScripts
         }
 
         // Import the SQL file
-        system("mysql -u db -pdb db < {$filepath}", $importCode);
+        system("mysql db < {$filepath}", $importCode);
 
         // If the import failed, bail
         if (0 !== $importCode) {
