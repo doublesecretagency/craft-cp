@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Fixed database imports failing on tables left over from the previous database.
+- Fixed a failed database import reporting success.
+
 ## 2.2.4 - 2026-09-01
 
 ### Changed

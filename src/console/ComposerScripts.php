@@ -50,11 +50,30 @@ class ComposerScripts
         }
 
         // Get full path to SQL file
-        $filepath = getcwd()."/db/{$filename}";
+        $filepath = escapeshellarg(getcwd()."/db/{$filename}");
+
+        // Announce the import
+        echo "\nIMPORTING: {$colorYellow}/db/{$filename}{$colorReset}\n";
+
+        // Start from an empty database, so no leftover table can clash with the dump
+        system('mysql -u db -pdb -e "DROP DATABASE IF EXISTS db; CREATE DATABASE db"', $resetCode);
+
+        // If the database couldn't be emptied, bail
+        if (0 !== $resetCode) {
+            echo "{$colorRed}🚫 Unable to import, the existing database couldn't be emptied.{$colorReset}\n";
+            exit(1);
+        }
 
         // Import the SQL file
-        echo "\nIMPORTING: {$colorYellow}/db/{$filename}{$colorReset}\n";
-        system("mysql -u db -pdb db < {$filepath}");
+        system("mysql -u db -pdb db < {$filepath}", $importCode);
+
+        // If the import failed, bail
+        if (0 !== $importCode) {
+            echo "{$colorRed}🚫 Database import failed, see the error above.{$colorReset}\n";
+            exit(1);
+        }
+
+        // Confirm the import
         echo "{$colorGreen}Database import complete. 👍{$colorReset}\n\n";
 
         // Clear all caches
